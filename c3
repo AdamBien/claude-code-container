@@ -2,7 +2,7 @@
 token=$(security find-generic-password -s claude-code-oauth -w) || exit 1
 mount=() dir=()
 if [[ -n $C3_DIR ]]; then
-  mount=(-v "${C3_DIR:A}:${C3_DIR:A}")
+  mount=(--mount "type=bind,source=${C3_DIR:A},target=${C3_DIR:A},readonly")
   dir=(--add-dir "${C3_DIR:A}")
 fi
 container run --rm -it \
