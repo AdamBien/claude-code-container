@@ -76,6 +76,16 @@ ln -s "$PWD/bc3" /usr/local/bin/bc3
 bc3
 ```
 
+# Additional Directory
+
+Set `C3_DIR` to mount one more host directory into the container. It is mounted at the same path as on the host, so Claude can address it with the path you use outside the container. Relative paths are resolved to absolute ones:
+
+```
+C3_DIR=~/work/shared c3
+```
+
+When `C3_DIR` is unset or empty, no additional directory is mounted and `c3` behaves as before. Prefix the variable per invocation as shown above rather than exporting it, so it does not linger in the shell. If it was exported, `unset C3_DIR` removes the mount again.
+
 # Parallel Instances
 
 Run `c3` in several terminals to start multiple instances. All of them share the state in `~/.c3`, so history, memory, and settings are common. Two instances in the same directory edit the same working tree, so give each one its own checkout with `git worktree`:

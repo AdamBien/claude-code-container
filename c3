@@ -5,5 +5,6 @@ container run --rm -it \
 -v "$PWD:$PWD" -w "$PWD" \
 -v "$HOME/.c3:/root/.claude" \
 --mount "type=bind,source=$HOME/.claude/skills,target=/root/.claude/skills,readonly" \
+${C3_DIR:+-v "${C3_DIR:A}:${C3_DIR:A}"} \
 -e CLAUDE_CODE_OAUTH_TOKEN="$token" \
 claude-code-container claude --dangerously-skip-permissions "$@"
