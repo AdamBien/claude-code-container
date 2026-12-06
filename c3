@@ -7,4 +7,4 @@ container run --rm -it \
 --mount "type=bind,source=$HOME/.claude/skills,target=/root/.claude/skills,readonly" \
 ${C3_DIR:+-v "${C3_DIR:A}:${C3_DIR:A}"} \
 -e CLAUDE_CODE_OAUTH_TOKEN="$token" \
-claude-code-container claude --dangerously-skip-permissions "$@"
+claude-code-container claude --dangerously-skip-permissions ${C3_DIR:+--add-dir "${C3_DIR:A}"} "$@"

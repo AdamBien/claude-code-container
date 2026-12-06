@@ -78,7 +78,7 @@ bc3
 
 # Additional Directory
 
-Set `C3_DIR` to mount one more host directory into the container. It is mounted at the same path as on the host, so Claude can address it with the path you use outside the container. Relative paths are resolved to absolute ones:
+Set `C3_DIR` to mount one more host directory into the container. It is mounted at the same path as on the host, so Claude can address it with the path you use outside the container, and it is passed to `claude` with `--add-dir`, so it becomes an additional working directory. Relative paths are resolved to absolute ones:
 
 ```
 C3_DIR=~/work/shared c3
