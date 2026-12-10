@@ -8,7 +8,10 @@ RUN dnf install -y git tar gzip findutils procps-ng which \
     | tar -xz -C /opt \
     && ln -s /opt/apache-maven-${MAVEN_VERSION}/bin/mvn /usr/local/bin/mvn
 
-RUN curl -fsSL https://claude.ai/install.sh | bash
+ARG CLAUDE_VERSION=latest
+ARG CLAUDE_CACHEBUST=0
+RUN echo "cachebust=${CLAUDE_CACHEBUST}" \
+    && curl -fsSL https://claude.ai/install.sh | bash -s -- ${CLAUDE_VERSION}
 
 ENV PATH=/root/.local/bin:$PATH \
 CLAUDE_CONFIG_DIR=/root/.claude \

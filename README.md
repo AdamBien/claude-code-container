@@ -123,8 +123,16 @@ container volume delete claude-code-container-state
 
 # Updating Claude Code
 
-Claude Code is installed into the image at build time and the autoupdater is disabled. A plain `container build` reuses the cached install layer, so rebuild without the cache to pick up the latest version:
+Claude Code is installed into the image at build time and the autoupdater is disabled. A plain `container build` reuses the cached install layer, because nothing in that step changes between builds. The Dockerfile declares two build arguments to control this. `CLAUDE_CACHEBUST` has no effect on the image, but a new value invalidates the install layer and everything after it, so passing a timestamp forces a fresh install while keeping the cached Corretto and Maven layer:
 
 ```
-container build --no-cache -t claude-code-container
+container build --build-arg CLAUDE_CACHEBUST=$(date +%s) -t claude-code-container
 ```
+
+`CLAUDE_VERSION` selects the release and defaults to `latest`, the newest published build. It also accepts `stable`, a release that has been out for a while without known regressions, or an exact version. Pinning a version produces reproducible images, and changing it also invalidates the cache without the timestamp:
+
+```
+container build --build-arg CLAUDE_VERSION=2.1.332 -t claude-code-container
+```
+
+Inside a running container, `claude update` installs the current release for that container only. The change is lost when the container exits.
