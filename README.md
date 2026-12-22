@@ -86,6 +86,19 @@ C3_DIR=~/work/shared c3
 
 When `C3_DIR` is unset or empty, no additional directory is mounted and `c3` behaves as before. Prefix the variable per invocation as shown above rather than exporting it, so it does not linger in the shell. If it was exported, `unset C3_DIR` removes the mount again.
 
+# Agent-to-Agent Folder
+
+Set `C3_A2A` to mount a host directory that several instances use to exchange files, such as briefs, findings, or handoff notes. It is mounted read-write at the same path as on the host and passed to `claude` with `--add-dir`. Both `c3` and `bc3` honor the variable, so Anthropic and Bedrock sessions can share one folder even though their state directories differ. The directory must exist on the host:
+
+```
+mkdir -p ~/.c3-a2a
+C3_A2A=~/.c3-a2a c3
+```
+
+When `C3_A2A` is unset or empty, nothing is mounted. In `c3` it can be set together with `C3_DIR`.
+
+The folder is only a transport. An instance reads it when asked to, or on a `/loop`, and is not notified about new files. Describe the convention the instances should follow, such as one file per message and the naming scheme, in `~/.c3/CLAUDE.md` or in a skill. Every instance started with the variable can write to the folder, and the other instances may act on what they find there.
+
 # Parallel Instances
 
 Run `c3` in several terminals to start multiple instances. All of them share the state in `~/.c3`, so history, memory, and settings are common. Two instances in the same directory edit the same working tree, so give each one its own checkout with `git worktree`:
