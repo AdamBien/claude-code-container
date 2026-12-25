@@ -1,12 +1,18 @@
 #!/bin/zsh
 token=$(security find-generic-password -s aws-bearer-token-bedrock -w) || exit 1
+mount=() dir=()
+if [[ -n $C3_A2A ]]; then
+  mount+=(-v "${C3_A2A:A}:${C3_A2A:A}")
+  dir+=(--add-dir "${C3_A2A:A}")
+fi
 container run --rm -it \
 -c 8 -m 32G \
 -v "$PWD:$PWD" -w "$PWD" \
 -v "$HOME/.bc3:/root/.claude" \
 --mount "type=bind,source=$HOME/.claude/skills,target=/root/.claude/skills,readonly" \
+"${mount[@]}" \
 -e AWS_BEARER_TOKEN_BEDROCK="$token" \
 -e CLAUDE_CODE_USE_BEDROCK=1 \
 -e AWS_REGION="eu-central-1" \
 -e ANTHROPIC_MODEL="eu.anthropic.claude-opus-5-5" \
-claude-code-container claude --dangerously-skip-permissions "$@"
+claude-code-container claude --dangerously-skip-permissions "${dir[@]}" "$@"

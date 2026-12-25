@@ -76,15 +76,18 @@ ln -s "$PWD/bc3" /usr/local/bin/bc3
 bc3
 ```
 
-# Additional Directory
+# Additional Directories
 
-Set `C3_DIR` to mount one more host directory into the container. It is mounted read-only at the same path as on the host, so Claude can address it with the path you use outside the container, and it is passed to `claude` with `--add-dir`, so it becomes an additional working directory. Drop `readonly` from the `--mount` line in `c3` if Claude should write to it. Relative paths are resolved to absolute ones:
+Set `C3_DIR` to mount additional host directories read-only, and `C3_DIR_RW` to mount them read-write. Both take one directory or a colon-separated list, like `PATH`. Each directory is mounted at the same path as on the host, so Claude can address it with the path you use outside the container, and it is passed to `claude` with `--add-dir`, so it becomes an additional working directory. Relative paths are resolved to absolute ones:
 
 ```
 C3_DIR=~/work/shared c3
+C3_DIR=~/work/docs:~/work/reference C3_DIR_RW=~/work/other-project c3
 ```
 
-When `C3_DIR` is unset or empty, no additional directory is mounted and `c3` behaves as before. Prefix the variable per invocation as shown above rather than exporting it, so it does not linger in the shell. If it was exported, `unset C3_DIR` removes the mount again.
+Claude runs with `--dangerously-skip-permissions`, so it can change or delete anything in a `C3_DIR_RW` directory without asking. Prefer `C3_DIR` unless Claude has to write. List a directory in only one of the two variables. The directories must exist on the host, and their paths cannot contain a colon.
+
+When both variables are unset or empty, no additional directory is mounted. Prefix the variables per invocation as shown above rather than exporting them, so they do not linger in the shell. If they were exported, `unset C3_DIR C3_DIR_RW` removes the mounts again. Only `c3` honors these variables, `bc3` does not.
 
 # Agent-to-Agent Folder
 
@@ -95,7 +98,7 @@ mkdir -p ~/.c3-a2a
 C3_A2A=~/.c3-a2a c3
 ```
 
-When `C3_A2A` is unset or empty, nothing is mounted. In `c3` it can be set together with `C3_DIR`.
+When `C3_A2A` is unset or empty, nothing is mounted. In `c3` it can be set together with `C3_DIR` and `C3_DIR_RW`.
 
 The folder is only a transport. An instance reads it when asked to, or on a `/loop`, and is not notified about new files. Describe the convention the instances should follow, such as one file per message and the naming scheme, in `~/.c3/CLAUDE.md` or in a skill. Every instance started with the variable can write to the folder, and the other instances may act on what they find there.
 

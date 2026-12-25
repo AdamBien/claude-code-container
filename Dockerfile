@@ -11,7 +11,8 @@ RUN dnf install -y git tar gzip findutils procps-ng which \
 ARG CLAUDE_VERSION=latest
 ARG CLAUDE_CACHEBUST=0
 RUN echo "cachebust=${CLAUDE_CACHEBUST}" \
-    && curl -fsSL https://claude.ai/install.sh | bash -s -- ${CLAUDE_VERSION}
+    && curl -fsSL https://claude.ai/install.sh | bash -s -- ${CLAUDE_VERSION} \
+    && /root/.local/bin/claude --version
 
 ENV PATH=/root/.local/bin:$PATH \
 CLAUDE_CONFIG_DIR=/root/.claude \
